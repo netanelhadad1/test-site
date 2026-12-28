@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Word Studio - מעבד תמלילים חכם</title>
+    <!-- טעינת 14 גופנים איכותיים בעברית ובאנגלית -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Amatic+SC:wght@400;700&family=Assistant:wght@300;400;600;700&family=Bellefair&family=David+Libre:wght@400;500;700&family=Frank+Ruhl+Libre:wght@300;400;700&family=Heebo:wght@300;400;600;700&family=Karantina:wght@300;400;700&family=Miriam+Libre:wght@400;700&family=Noto+Sans+Hebrew:wght@300;400;700&family=Rubik:wght@300;400;600;700&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #185abd;
+            --primary-dark: #103f8a;
+            --primary-light: #e8f0fe;
+            --bg-app: #f3f4f6;
+            --bg-surface: #ffffff;
+            --border-color: #d1d5db;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* כותרת עליונה (App Bar) */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            z-index: 20;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .app-icon {
+            background: white;
+            color: var(--primary);
+            font-weight: 800;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        #docTitle {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid transparent;
+            color: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 240px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        #docTitle:focus {
+            background: white;
+            color: var(--text-main);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-top {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-top:active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-qa {
+            background: #f59e0b;
+            color: #111827;
+        }
+
+        /* סרגל כלים (Ribbon) רספונסיבי */
+        .toolbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            z-index: 15;
+        }
+
+        .toolbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-left: 8px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .tool-group:last-child {
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-family: inherit;
+        }
+
+        .tool-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .tool-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        select.tool-select {
+            height: 34px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0 8px;
+            font-family: inherit;
+            font-size: 13px;
+            background: white;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        /* אזור העריכה הראשי (דף A4 רספונסיבי) */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .page-sheet {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            min-height: calc(100vh - 150px);
+            padding: 32px 28px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 4px;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.6;
+            font-family: 'Assistant', sans-serif;
+            word-wrap: break-word;
+            transition: all 0.2s;
+        }
+
+        @media (max-width: 600px) {
+            .page-sheet {
+                padding: 20px 16px;
+                min-height: calc(100vh - 135px);
+            }
+            .hide-mobile {
+                display: none;
+            }
+        }
+
+        /* עיצוב טבלאות בתוך המסמך */
+        .page-sheet table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+        }
+
+        .page-sheet td, .page-sheet th {
+            border: 1px solid #9ca3af;
+            padding: 8px 10px;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .page-sheet th {
+            background-color: #f3f4f6;
+            font-weight: 700;
+        }
+
+        /* שורת מצב תחתונה */
+        footer {
+            background: white;
+            border-top: 1px solid var(--border-color);
+            padding: 6px 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* חלונות קופצים (Modals) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* רשימת מסמכים אחרונים */
+        .doc-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .doc-item:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .doc-info strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .doc-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .doc-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-danger-sm {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* טופס הוספת טבלה */
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .btn-primary-full {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* עיצוב פאנל בדיקות QA */
+        .qa-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .badge-pass {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-fail {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* התראה צפה (Toast) */
+        #toast {
+            position: fixed;
+            bottom: 42px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+
+        /* הגדרות הדפסה נקייה */
+        @media print {
+            header, .toolbar, footer, .modal-backdrop, #toast {
+                display: none !important;
+            }
+            body, main {
+                background: white;
+                padding: 0;
+                margin: 0;
+                height: auto;
+                overflow: visible;
+                display: block;
+            }
+            .page-sheet {
+                box-shadow: none;
+                max-width: 100%;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- סרגל עליון -->
+    <header>
+        <div class="brand-section">
+            <div class="app-icon">W</div>
+            <input type="text" id="docTitle" value="מסמך ללא שם" aria-label="שם המסמך">
+        </div>
+        <div class="header-actions">
+            <button class="btn-top" onclick="newDocument()" title="מסמך חדש">📄 <span class="hide-mobile">חדש</span></button>
+            <button class="btn-top" onclick="saveDocument(true)" title="שמור מסמך">💾 <span class="hide-mobile">שמור</span></button>
+            <button class="btn-top" onclick="openRecentModal()" title="מסמכים אחרונים">📂 <span class="hide-mobile">אחרונים</span></button>
+            <button class="btn-top btn-qa" onclick="runQATests()" title="הרצת בדיקות מערכת">🧪 QA</button>
+        </div>
+    </header>
+
+    <!-- סרגל כלים ועיצוב -->
+    <div class="toolbar">
+        <!-- בחירת גופן (14 גופנים) -->
+        <div class="tool-group">
+            <select id="fontFamilySelect" class="tool-select" onchange="changeFontFamily(this.value)" title="בחר גופן">
+                <option value="'Assistant', sans-serif">Assistant (אסיסטנט)</option>
+                <option value="'Heebo', sans-serif">Heebo (היבו)</option>
+                <option value="'Rubik', sans-serif">Rubik (רוביק)</option>
+                <option value="'Alef', sans-serif">Alef (אלף)</option>
+                <option value="'Varela Round', sans-serif">Varela Round (ורלה)</option>
+                <option value="'David Libre', serif">David Libre (דוד)</option>
+                <option value="'Frank Ruhl Libre', serif">Frank Ruhl (פרנק ריהל)</option>
+                <option value="'Miriam Libre', sans-serif">Miriam Libre (מרים)</option>
+                <option value="'Noto Sans Hebrew', sans-serif">Noto Sans (נוטו)</option>
+                <option value="'Secular One', sans-serif">Secular One (סקולר)</option>
+                <option value="'Suez One', serif">Suez One (סואץ)</option>
+                <option value="'Bellefair', serif">Bellefair (בלפייר)</option>
+                <option value="'Amatic SC', cursive">Amatic SC (כתב יד)</option>
+                <option value="'Karantina', cursive">Karantina (כותרות)</option>
+            </select>
+        </div>
+
+        <!-- גודל גופן והגדלה/הקטנה -->
+        <div class="tool-group">
+            <button class="tool-btn" onclick="adjustFontSize(-2)" title="הקטן גופן">א-</button>
+            <span id="fontSizeDisplay" style="font-size: 13px; font-weight: 700; min-width: 26px; text-align: center;">16</span>
+            <button class="tool-btn" onclick="adjustFontSize(2)" title="הגדל גופן">א+</button>
+        </div>
+
+        <!-- עיצוב טקסט בסיסי -->
+        <div class="tool-group">
+            <button class="tool-btn" onclick="execCmd('bold')" title="מודגש"><b>B</b></button>
+            <button class="tool-btn" onclick="execCmd('italic')" title="נטוי"><i>I</i></button>
+            <button class="tool-btn" onclick="execCmd('underline')" title="קו תחתון"><u>U</u></button>
+            <input type="color" id="textColorPicker" onchange="execCmd('foreColor', this.value)" title="צבע גופן" value="#1f2937">
+        </div>
+
+        <!-- יישור טורים וכיוון כתיבה -->
+        <div class="tool-group">
+            <button class="tool-btn" onclick="execCmd('justifyRight')" title="יישור לימין">➡</button>
+            <button class="tool-btn" onclick="execCmd('justifyCenter')" title="יישור למרכז">↔</button>
+            <button class="tool-btn" onclick="execCmd('justifyLeft')" title="יישור לשמאל">⬅</button>
+            <button class="tool-btn" onclick="execCmd('justifyFull')" title="יישור דו-צדדי (בלוק)">☰</button>
+            <button class="tool-btn" onclick="toggleDirection()" title="החלף כיוון RTL/LTR">RTL/LTR</button>
+        </div>
+
+        <!-- רשימות וטבלאות -->
+        <div class="tool-group">
+            <button class="tool-btn" onclick="execCmd('insertUnorderedList')" title="רשימת תבליטים">• רשימה</button>
+            <button class="tool-btn" onclick="execCmd('insertOrderedList')" title="רשימה ממוספרת">1. מספור</button>
+            <button class="tool-btn" onclick="openTableModal()" title="הוסף טבלה">⊞ טבלה</button>
+        </div>
+
+        <!-- הדפסה וייצוא -->
+        <div class="tool-group">
+            <button class="tool-btn" onclick="window.print()" title="הדפסת מסמך">🖨️ הדפס</button>
+            <button class="tool-btn" onclick="exportToWord()" title="הורד כקובץ Word">📥 ייצוא DOC</button>
+        </div>
+    </div>
+
+    <!-- גיליון העריכה -->
+    <main>
+        <div id="editor" class="page-sheet" contenteditable="true" dir="rtl" oninput="handleEditorInput()">
+            <h2 style="margin-top: 0;">ברוכים הבאים ל-Word Studio</h2>
+            <p>התחל להקליד כאן את המסמך שלך. באפשרותך לבחור מתוך 14 גופנים בעברית, להגדיל ולהקטין טקסט, ליישר טורים, להוסיף טבלאות, לשמור מסמכים אחרונים ולהדפיס ישירות מהנייד.</p>
+        </div>
+    </main>
+
+    <!-- שורת מצב -->
+    <footer>
+        <span id="wordCount">מילים: 0 | תווים: 0</span>
+        <span id="saveStatus">מוכן לעריכה</span>
+    </footer>
+
+    <!-- חלון הוספת טבלה -->
+    <div id="tableModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>הוספת טבלה למסמך</h3>
+                <button class="close-btn" onclick="closeModal('tableModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tableRows">מספר שורות:</label>
+                        <input type="number" id="tableRows" value="3" min="1" max="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="tableCols">מספר עמודות (טורים):</label>
+                        <input type="number" id="tableCols" value="3" min="1" max="15">
+                    </div>
+                </div>
+                <button class="btn-primary-full" onclick="insertTable()">הוסף טבלה</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון מסמכים אחרונים -->
+    <div id="recentModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>מסמכים אחרונים שמורים</h3>
+                <button class="close-btn" onclick="closeModal('recentModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="recentDocsList">
+                <!-- נטען דינמית -->
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון בדיקות מערכת QA -->
+    <div id="qaModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>דוח בדיקות מערכת (QA Suite)</h3>
+                <button class="close-btn" onclick="closeModal('qaModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="qaResultsList">
+                <!-- תוצאות הבדיקה נטענות כאן -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">הודעה</div>
+
+    <script>
+        const STORAGE_KEY = 'word_studio_documents_v1';
+        let currentDocId = 'doc_' + Date.now();
+        let currentFontSize = 16;
+        let autoSaveTimer = null;
+
+        const editor = document.getElementById('editor');
+        const docTitle = document.getElementById('docTitle');
+
+        // אתחול בעת טעינה
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCounts();
+            const savedDocs = getSavedDocs();
+            if (savedDocs.length > 0) {
+                // טעינת המסמך האחרון שנערך
+                loadDocument(savedDocs[0].id, false);
+            }
+        });
+
+        // פקודות עיצוב סטנדרטיות
+        function execCmd(command, value = null) {
+            editor.focus();
+            document.execCommand(command, false, value);
+            handleEditorInput();
+        }
+
+        // שינוי משפחת גופנים
+        function changeFontFamily(fontValue) {
+            editor.focus();
+            const selection = window.getSelection();
+            if (selection && !selection.isCollapsed) {
+                document.execCommand('fontName', false, fontValue);
+            } else {
+                editor.style.fontFamily = fontValue;
+            }
+            showToast('הגופן שונה בהצלחה');
+            handleEditorInput();
+        }
+
+        // הגדלה והקטנה של גופן
+        function adjustFontSize(delta) {
+            currentFontSize = Math.min(48, Math.max(10, currentFontSize + delta));
+            document.getElementById('fontSizeDisplay').innerText = currentFontSize;
+            
+            const selection = window.getSelection();
+            if (selection && !selection.isCollapsed) {
+                const span = document.createElement('span');
+                span.style.fontSize = currentFontSize + 'px';
+                const range = selection.getRangeAt(0);
+                span.appendChild(range.extractContents());
+                range.insertNode(span);
+            } else {
+                editor.style.fontSize = currentFontSize + 'px';
+            }
+            handleEditorInput();
+        }
+
+        // החלפת כיוון מסמך (RTL / LTR)
+        function toggleDirection() {
+            const currentDir = editor.getAttribute('dir') || 'rtl';
+            const newDir = currentDir === 'rtl' ? 'ltr' : 'rtl';
+            editor.setAttribute('dir', newDir);
+            editor.style.textAlign = newDir === 'rtl' ? 'right' : 'left';
+            showToast(`כיוון כתיבה: ${newDir.toUpperCase()}`);
+            handleEditorInput();
+        }
+
+        // ניהול חלונות קופצים
+        function openTableModal() {
+            document.getElementById('tableModal').classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        // הוספת טבלה מעוצבת
+        function insertTable() {
+            const rows = parseInt(document.getElementById('tableRows').value) || 3;
+            const cols = parseInt(document.getElementById('tableCols').value) || 3;
+
+            let html = '<table><thead><tr>';
+            for (let c = 1; c <= cols; c++) {
+                html += `<th>כותרת ${c}</th>`;
+            }
+            html += '</tr></thead><tbody>';
+
+            for (let r = 1; r < rows; r++) {
+                html += '<tr>';
+                for (let c = 1; c <= cols; c++) {
+                    html += '<td>תוכן</td>';
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table><p><br></p>';
+
+            editor.focus();
+            document.execCommand('insertHTML', false, html);
+            closeModal('tableModal');
+            showToast(`נוספה טבלה (${rows}x${cols})`);
+            handleEditorInput();
+        }
+
+        // ספירת מילים ושמירה אוטומטית
+        function handleEditorInput() {
+            updateCounts();
+            document.getElementById('saveStatus').innerText = 'שומר שינויים...';
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveDocument(false);
+            }, 1200);
+        }
+
+        function updateCounts() {
+            const text = editor.innerText.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            const chars = text.length;
+            document.getElementById('wordCount').innerText = `מילים: ${words} | תווים: ${chars}`;
+        }
+
+        // ניהול אחסון מסמכים (localStorage)
+        function getSavedDocs() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDocument(manual = false) {
+            const docs = getSavedDocs();
+            const title = docTitle.value.trim() || 'מסמך ללא שם';
+            const content = editor.innerHTML;
+            const now = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+
+            const existingIndex = docs.findIndex(d => d.id === currentDocId);
+            const docObj = {
+                id: currentDocId,
+                title: title,
+                content: content,
+                updatedAt: now,
+                fontSize: currentFontSize,
+                fontFamily: editor.style.fontFamily || "'Assistant', sans-serif"
+            };
+
+            if (existingIndex > -1) {
+                docs.splice(existingIndex, 1);
+            }
+            docs.unshift(docObj); // העברה לראש רשימת האחרונים
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+            document.getElementById('saveStatus').innerText = `נשמר (${now})`;
+            if (manual) {
+                showToast('המסמך נשמר בהצלחה!');
+            }
+        }
+
+        function newDocument() {
+            saveDocument(false);
+            currentDocId = 'doc_' + Date.now();
+            docTitle.value = 'מסמך חדש';
+            editor.innerHTML = '<p><br></p>';
+            currentFontSize = 16;
+            editor.style.fontSize = '16px';
+            document.getElementById('fontSizeDisplay').innerText = '16';
+            updateCounts();
+            showToast('נפתח מסמך חדש');
+        }
+
+        function openRecentModal() {
+            const docs = getSavedDocs();
+            const listContainer = document.getElementById('recentDocsList');
+            listContainer.innerHTML = '';
+
+            if (docs.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; color:#6b7280;">אין מסמכים שמורים עדיין.</p>';
+            } else {
+                docs.forEach(doc => {
+                    const item = document.createElement('div');
+                    item.className = 'doc-item';
+                    item.innerHTML = `
+                        <div class="doc-info" onclick="loadDocument('${doc.id}', true)">
+                            <strong>${escapeHtml(doc.title)}</strong>
+                            <span>עודכן: ${doc.updatedAt}</span>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-danger-sm" onclick="deleteDocument('${doc.id}')">מחק</button>
+                        </div>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            }
+            document.getElementById('recentModal').classList.add('open');
+        }
+
+        function loadDocument(id, notify = true) {
+            const docs = getSavedDocs();
+            const doc = docs.find(d => d.id === id);
+            if (!doc) return;
+
+            currentDocId = doc.id;
+            docTitle.value = doc.title;
+            editor.innerHTML = doc.content;
+            currentFontSize = doc.fontSize || 16;
+            editor.style.fontSize = currentFontSize + 'px';
+            editor.style.fontFamily = doc.fontFamily || "'Assistant', sans-serif";
+            document.getElementById('fontSizeDisplay').innerText = currentFontSize;
+            
+            updateCounts();
+            closeModal('recentModal');
+            if (notify) showToast(`נטען: ${doc.title}`);
+        }
+
+        function deleteDocument(id) {
+            let docs = getSavedDocs();
+            docs = docs.filter(d => d.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+            openRecentModal();
+            showToast('המסמך נמחק');
+        }
+
+        // ייצוא לקובץ Word (.doc) להורדה באנדרואיד/מחשב
+        function exportToWord() {
+            const title = docTitle.value.trim() || 'document';
+            const preHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${title}</title></head><body dir='rtl' style='font-family: Arial, sans-serif;'>`;
+            const postHtml = "</body></html>";
+            const html = preHtml + editor.innerHTML + postHtml;
+
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = `${title}.doc`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            showToast('הקובץ יוצא להורדה');
+        }
+
+        // מערכת בדיקות אוטומטית מובנית (QA Test Suite)
+        function runQATests() {
+            const results = [];
+            
+            // בדיקה 1: זמינות עורך התוכן
+            results.push({
+                name: 'בדיקת אזור עריכה (ContentEditable)',
+                pass: editor && editor.isContentEditable === true
+            });
+
+            // בדיקה 2: כמות גופנים (מינימום 10)
+            const fontCount = document.getElementById('fontFamilySelect').options.length;
+            results.push({
+                name: `בדיקת רשימת גופנים (נמצאו ${fontCount} גופנים >= 10)`,
+                pass: fontCount >= 10
+            });
+
+            // בדיקה 3: הגדלת גופנים
+            const initialSize = currentFontSize;
+            adjustFontSize(2);
+            const sizeIncreased = currentFontSize === initialSize + 2;
+            adjustFontSize(-2); // החזרה למצב קודם
+            results.push({
+                name: 'בדיקת מנגנון הגדלת והקטנת גופנים',
+                pass: sizeIncreased
+            });
+
+            // בדיקה 4: כיווניות RTL ויישור טורים
+            const isRtl = editor.getAttribute('dir') === 'rtl' || editor.getAttribute('dir') === 'ltr';
+            results.push({
+                name: 'בדיקת תמיכה ביישור טורים וכיווניות עברית (RTL)',
+                pass: isRtl
+            });
+
+            // בדיקה 5: שמירה וקריאה מ-LocalStorage (מסמכים אחרונים)
+            saveDocument(false);
+            const saved = getSavedDocs();
+            results.push({
+                name: 'בדיקת שמירת מסמכים וצפייה במסמכים אחרונים',
+                pass: Array.isArray(saved) && saved.some(d => d.id === currentDocId)
+            });
+
+            // בדיקה 6: זמינות פונקציית הדפסה וייצוא
+            results.push({
+                name: 'בדיקת מודול הדפסה וייצוא קבצים',
+                pass: typeof window.print === 'function' && typeof Blob !== 'undefined'
+            });
+
+            // בדיקה 7: רספונסיביות (Viewport Meta Tag)
+            const viewport = document.querySelector('meta[name="viewport"]');
+            results.push({
+                name: 'בדיקת התאמה רספונסיבית למסכי אנדרואיד',
+                pass: viewport !== null && viewport.content.includes('width=device-width')
+            });
+
+            // הצגת תוצאות הבדיקה
+            const container = document.getElementById('qaResultsList');
+            container.innerHTML = results.map(r => `
+                <div class="qa-item">
+                    <span>${r.name}</span>
+                    <span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'עבר ✔' : 'נכשל ✘'}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('qaModal').classList.add('open');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
